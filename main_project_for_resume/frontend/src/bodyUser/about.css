@@ -1,0 +1,55 @@
+.about-page {
+    min-height: 100vh;
+    background: #f5f7fb;
+}
+
+.about-container {
+    max-width: 900px;
+    margin: auto;
+    padding: 50px 25px;
+}
+
+.about-container h1 {
+    text-align: center;
+    color: #1f2937;
+    margin-bottom: 40px;
+    font-size: 2.2rem;
+}
+
+.about-section {
+    background: white;
+    padding: 25px 30px;
+    border-radius: 14px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    margin-bottom: 25px;
+}
+
+.about-section h2 {
+    color: #2563eb;
+    margin-bottom: 12px;
+}
+
+.about-section p {
+    color: #4b5563;
+    line-height: 1.7;
+}
+
+.flow-diagram {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.flow-step {
+    background: #eff6ff;
+    color: #1d4ed8;
+    padding: 10px 22px;
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+.flow-arrow {
+    color: #93c5fd;
+    font-size: 1.2rem;
+}
