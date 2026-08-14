@@ -16,7 +16,11 @@ adminRouter.post("/login", async (req, res) => {
         const token = await Admin.verifyAdminAndCreateToken(email, password);
 
         return res
-            .cookie("adminToken", token)
+            .cookie("adminToken", token, {
+                httpOnly: true,
+                secure: true,
+                sameSite: "none",
+            })
             .json({ success: true, message: "Entry Successfull" });
 
     } catch (error) {

@@ -93,7 +93,11 @@ doctorRouter.post("/enter", async (req, res) => {
             );
 
         return res
-            .cookie("doctorToken", token)
+            .cookie("doctorToken", token, {
+                httpOnly: true,
+                secure: true,
+                sameSite: "none",
+            })
             .json({
                 success: true,
                 message: "Entry Successfull"

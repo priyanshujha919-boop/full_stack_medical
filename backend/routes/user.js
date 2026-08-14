@@ -5,15 +5,13 @@ const { verifyToken } = require("../services/jwt_token");
 
 const userRouter = express.Router();
 
-userRouter.get("/register" , (req,res)=>{
+userRouter.get("/register", (req, res) => {
     res.render("register.ejs");
-})
+});
 
 ////////////////////////////////////////////////////////////////////////
 userRouter.post("/register", async (req, res) => {
-
     try {
-
         const { firstName, email, password, location } = req.body;
         console.log(req.body);
 
@@ -35,20 +33,16 @@ userRouter.post("/register", async (req, res) => {
         return res.json({
             success: true,
             message: "User registered",
-        }
-        );
+        });
 
     } catch (error) {
-
         console.log(error);
-
         return res.json({
             success: false,
-            message: "User not registered",}
-        );
+            message: "User not registered",
+        });
     }
 });
-
 
 ////////////////////////////////////////////////////////////
 userRouter.get("/enter", (req, res) => {
@@ -58,7 +52,6 @@ userRouter.get("/enter", (req, res) => {
 });
 
 ///////////////////////////////////////////////////////////
-// Note the 'async' keyword added here so we can use 'await' inside
 userRouter.get("/getdata", async (req, res) => {
     const token = req.cookies.token;
 
@@ -68,15 +61,13 @@ userRouter.get("/getdata", async (req, res) => {
 
     try {
         const payload = verifyToken(token);
-
-        const requiredUser = await User.findById(payload._id); 
+        const requiredUser = await User.findById(payload._id);
 
         if (!requiredUser) {
             return res.status(404).json({ error: "User not found in database." });
         }
 
-        requiredUser.password = undefined; 
-
+        requiredUser.password = undefined;
         return res.json(requiredUser);
 
     } catch (error) {
@@ -91,7 +82,11 @@ userRouter.post("/enter", async (req, res) => {
     try {
         const token = await User.verifyUserAndCreateToken(email, password);
 
-        return res.cookie("token" , token).json({
+        return res.cookie("token", token, {
+            httpOnly: true,
+            secure: true,
+            sameSite: "none",
+        }).json({
             success: true,
             message: "Entry Successfull"
         });
@@ -106,7 +101,11 @@ userRouter.post("/enter", async (req, res) => {
 
 ////////////////////////////////////////////////////////////////////////////////
 userRouter.post("/logout", (req, res) => {
-    return res.clearCookie("token").json({ success: true, message: "Logged out" });
+    return res.clearCookie("token", {
+        httpOnly: true,
+        secure: true,
+        sameSite: "none",
+    }).json({ success: true, message: "Logged out" });
 });
 
-module.exports = userRouter ;
+module.exports = userRouter;

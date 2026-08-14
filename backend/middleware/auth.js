@@ -1,6 +1,7 @@
 const { verifyToken } = require("../services/jwt_token");
 
-// checks the "token" cookie (set on user login) and puts the user on req.user
+// ── Patient middleware ────────────────────────────────────────────────────────
+// Reads the "token" cookie, verifies it, and enforces role === "USER"
 function requireAuth(req, res, next) {
     const token = req.cookies.token;
 
@@ -10,14 +11,20 @@ function requireAuth(req, res, next) {
 
     try {
         const payload = verifyToken(token);
+
+        if (payload.role !== "USER") {
+            return res.status(403).json({ success: false, message: "Access denied. Patient account required." });
+        }
+
         req.user = payload; // { _id, email, role }
         next();
     } catch (error) {
-        return res.status(403).json({ success: false, message: "Invalid or expired login." });
+        return res.status(403).json({ success: false, message: "Invalid or expired login. Please login again." });
     }
 }
 
-// checks the "doctorToken" cookie (set on doctor login) and puts the doctor on req.doctor
+// ── Doctor middleware ─────────────────────────────────────────────────────────
+// Reads the "doctorToken" cookie, verifies it, and enforces role === "DOCTOR"
 function requireDoctor(req, res, next) {
     const token = req.cookies.doctorToken;
 
@@ -27,14 +34,20 @@ function requireDoctor(req, res, next) {
 
     try {
         const payload = verifyToken(token);
+
+        if (payload.role !== "DOCTOR") {
+            return res.status(403).json({ success: false, message: "Access denied. Doctor account required." });
+        }
+
         req.doctor = payload; // { _id, email, role }
         next();
     } catch (error) {
-        return res.status(403).json({ success: false, message: "Invalid or expired login." });
+        return res.status(403).json({ success: false, message: "Invalid or expired login. Please login again." });
     }
 }
 
-// checks the "adminToken" cookie (set on admin login) and puts the admin on req.admin
+// ── Admin middleware ──────────────────────────────────────────────────────────
+// Reads the "adminToken" cookie, verifies it, and enforces role === "ADMIN"
 function requireAdmin(req, res, next) {
     const token = req.cookies.adminToken;
 
@@ -46,13 +59,13 @@ function requireAdmin(req, res, next) {
         const payload = verifyToken(token);
 
         if (payload.role !== "ADMIN") {
-            return res.status(403).json({ success: false, message: "Not authorized." });
+            return res.status(403).json({ success: false, message: "Access denied. Admin account required." });
         }
 
         req.admin = payload;
         next();
     } catch (error) {
-        return res.status(403).json({ success: false, message: "Invalid or expired login." });
+        return res.status(403).json({ success: false, message: "Invalid or expired login. Please login again." });
     }
 }
 

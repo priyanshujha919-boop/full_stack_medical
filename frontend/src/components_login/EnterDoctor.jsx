@@ -9,29 +9,38 @@ const LoginFormDoctor = () =>{
       const [password, setPassword] = useState("");
       const [Email, setEmail] = useState("");
       const [data , setData] = useState({});
+      const [loading, setLoading] = useState(false);
 
     const dataSending = async () => {
-        const formData = {
-        email: Email,
-        password: password,
-        };
+        setLoading(true);
+        setData({});
+        try {
+            const formData = {
+                email: Email,
+                password: password,
+            };
 
-        const response = await fetch(`${API_URL}/doctor/enter`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify(formData),
-        });
+            const response = await fetch(`${API_URL}/doctor/enter`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                credentials: "include",
+                body: JSON.stringify(formData),
+            });
 
-        const returnData = await response.json();
-        setData(returnData);
+            const returnData = await response.json();
+            setData(returnData);
 
-        if (returnData.success) {
-            navigate("/doctor/dashboard");
+            if (returnData.success) {
+                navigate("/doctor/dashboard");
+            }
+        } catch (err) {
+            console.error("Login error:", err);
+            setData({ success: false, message: "Cannot reach server. Please try again." });
+        } finally {
+            setLoading(false);
         }
-
     };
 
 
@@ -56,7 +65,9 @@ const LoginFormDoctor = () =>{
                         <input  type="password" name="password"  placeholder="Enter Password" value={password} onChange={(e) => setPassword(e.target.value)} />
                     </div>
 
-            <button onClick={dataSending}> ENTER </button>
+            <button onClick={dataSending} disabled={loading}>
+                {loading ? "Please wait..." : "ENTER"}
+            </button>
             </div>
 
             <div className="image_part">

@@ -6,53 +6,61 @@ const connect = require("./connection");
 const path = require("path");
 const PORT = process.env.PORT || 8000;
 const cors = require("cors");
-const cokieParser = require("cookie-parser");
+const cookieParser = require("cookie-parser");
 
-app.use(cokieParser());
+// ── Middleware ────────────────────────────────────────────────────────────────
 
+app.use(cookieParser());
+
+// CORS origin comes from env so it works in both dev and production.
+// Dev:  ALLOWED_ORIGIN=http://localhost:5173  (already in .env)
+// Prod: set ALLOWED_ORIGIN to your deployed frontend URL
 app.use(cors({
-  origin: "http://localhost:5173",
-  methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
-  credentials: true
+    origin: process.env.ALLOWED_ORIGIN || "http://localhost:5173",
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+    credentials: true,
 }));
 
 app.use(express.json());
-
-//Middlewares hai 
-
 app.use(express.urlencoded({ extended: true }));
 
-
-//ejs ko as view daal rahe hain
+// EJS still wired for the legacy /home route — harmless to keep
 app.set("view engine", "ejs");
 app.set("views", path.resolve("./views"));
 
-// yhan pe rotes laa rahe hain
+// ── Routes ────────────────────────────────────────────────────────────────────
 
-const userRouter = require("./routes/user");
-const doctorRouter = require("./routes/doctor_router");
+const userRouter        = require("./routes/user");
+const doctorRouter      = require("./routes/doctor_router");
 const appointmentRouter = require("./routes/appointments");
-const contactRouter = require("./routes/contact");
-const adminRouter = require("./routes/admin");
+const contactRouter     = require("./routes/contact");
+const adminRouter       = require("./routes/admin");
 
-// using the routers
+app.use("/user",         userRouter);
+app.use("/doctor",       doctorRouter);
+app.use("/appointments", appointmentRouter);
+app.use("/contact",      contactRouter);
+app.use("/admin",        adminRouter);
 
-app.use("/user" , userRouter);
-app.use("/doctor", doctorRouter);
-app.get("/home" , (req,res) => {res.render("home.ejs")})
-app.use("/appointments" , appointmentRouter);
-app.use("/contact", contactRouter);
-app.use("/admin", adminRouter);
+app.get("/home", (req, res) => { res.render("home.ejs"); });
 
-// fallback error handler so internal errors never leak to the frontend
+// ── Global error handler ──────────────────────────────────────────────────────
+// Catches anything passed to next(err) — logs real error internally,
+// sends a safe generic message to the client
 app.use((err, req, res, next) => {
-  console.log("SERVER ERROR:", err.message);
-  res.status(500).json({ success: false, message: "Something went wrong" });
+    console.error("SERVER ERROR:", err.message);
+    res.status(500).json({ success: false, message: "Something went wrong. Please try again." });
 });
 
+// ── Start — only listen AFTER MongoDB confirms connection ─────────────────────
 connect(process.env.MONGO_URI)
-  .then(() => console.log("Mongo Connected"))
-  .catch((err) => console.log("Mongo Error:", err));
-
-
-app.listen(PORT, () => {console.log(`Server Started at Port ${PORT}`);});
+    .then(() => {
+        console.log("MongoDB connected");
+        app.listen(PORT, () => {
+            console.log(`Server started on port ${PORT}`);
+        });
+    })
+    .catch((err) => {
+        console.error("MongoDB connection failed:", err.message);
+        process.exit(1); // refuse to start without a DB
+    });
